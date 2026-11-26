@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoCinema - Xem phim online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Be Vietnam Pro', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { scrollbar-width: none; }
+        .rank-num {
+            font-size: 5rem; font-weight: 800; line-height: 1;
+            color: #0b0b0f; -webkit-text-stroke: 2px #52525b;
+        }
+        .seat { transition: transform .15s, background-color .15s; }
+        .seat:hover:not(:disabled) { transform: scale(1.12); }
+        .screen-curve {
+            height: 8px; border-radius: 50%;
+            background: linear-gradient(90deg, transparent, #ef4444, transparent);
+            box-shadow: 0 8px 30px rgba(239, 68, 68, .5);
+        }
+    </style>
+</head>
+<body class="bg-[#0b0b0f] text-zinc-100 min-h-screen">
+
+    <!-- NAVBAR -->
+    <header class="fixed top-0 inset-x-0 z-40 bg-gradient-to-b from-black/90 to-transparent">
+        <nav class="max-w-7xl mx-auto flex items-center justify-between px-4 md:px-8 h-16">
+            <div class="flex items-center gap-8">
+                <a href="#" class="text-2xl font-extrabold tracking-tight">
+                    <span class="text-red-600">GO</span>CINEMA
+                </a>
+                <ul class="hidden md:flex gap-6 text-sm text-zinc-300">
+                    <li><a href="#movies" class="hover:text-white">Phim</a></li>
+                    <li><a href="#trending" class="hover:text-white">Thịnh hành</a></li>
+                    <li><a href="#booking" class="hover:text-white">Đặt vé</a></li>
+                </ul>
+            </div>
+            <button onclick="fetchMovies()" title="Tải lại danh sách phim"
+                class="text-sm px-3 py-1.5 rounded-full border border-zinc-700 hover:border-zinc-400 text-zinc-300 hover:text-white transition">
+                ⟳ Làm mới
+            </button>
+        </nav>
+    </header>
+
+    <!-- HERO -->
+    <section id="hero" class="relative h-[70vh] min-h-[460px] flex items-end overflow-hidden">
+        <div id="hero-bg" class="absolute inset-0 bg-gradient-to-br from-red-900 via-zinc-900 to-black"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0f] via-[#0b0b0f]/40 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0b0b0f]/90 via-transparent to-transparent"></div>
+
+        <div class="relative max-w-7xl mx-auto w-full px-4 md:px-8 pb-16">
+            <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-red-500 mb-3">
+                <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span> Phim nổi bật
+            </span>
+            <h1 id="hero-title" class="text-4xl md:text-6xl font-extrabold max-w-2xl leading-tight">Đang tải...</h1>
+            <p id="hero-meta" class="mt-3 text-zinc-300 text-sm md:text-base"></p>
+            <div class="mt-6 flex flex-wrap gap-3">
+                <button id="hero-play" class="flex items-center gap-2 bg-white text-black font-semibold px-6 py-3 rounded-md hover:bg-zinc-200 transition">
+                    ▶ Xem ngay
+                </button>
+                <a href="#booking" class="flex items-center gap-2 bg-zinc-500/40 backdrop-blur font-semibold px-6 py-3 rounded-md hover:bg-zinc-500/60 transition">
+                    🎟 Đặt vé rạp
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-4 md:px-8 space-y-16 pb-20 -mt-6 relative">
+
+        <!-- MOVIE LIST -->
+        <section id="movies">
+            <div class="flex items-end justify-between mb-4">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Phim đang chiếu</h2>
+                    <p id="cache-hint" class="text-xs text-zinc-500 mt-1">Dữ liệu được cache bằng Redis trong 60 giây</p>
+                </div>
+            </div>
+            <div id="movie-row" class="flex gap-4 overflow-x-auto no-scrollbar pb-4 snap-x">
+                <!-- skeletons -->
+                <div class="shrink-0 w-44 md:w-52 aspect-[2/3] rounded-lg bg-zinc-800 animate-pulse"></div>
+                <div class="shrink-0 w-44 md:w-52 aspect-[2/3] rounded-lg bg-zinc-800 animate-pulse"></div>
+                <div class="shrink-0 w-44 md:w-52 aspect-[2/3] rounded-lg bg-zinc-800 animate-pulse"></div>
+            </div>
+        </section>
+
+        <!-- TRENDING -->
+        <section id="trending">
+            <div class="flex items-end justify-between mb-4">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Top thịnh hành hôm nay</h2>
+                    <p class="text-xs text-zinc-500 mt-1">Xếp hạng theo lượt xem thời gian thực</p>
+                </div>
+                <button onclick="fetchTrending()" class="text-sm text-zinc-400 hover:text-white">Cập nhật ›</button>
+            </div>
+            <div id="trending-row" class="flex gap-6 overflow-x-auto no-scrollbar pb-4">
+                <p class="text-zinc-500 text-sm">Chưa có lượt xem nào. Bấm "Xem" một bộ phim để bắt đầu!</p>
+            </div>
+        </section>
+
+        <!-- BOOKING -->
+        <section id="booking" class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5 md:p-8">
+            <div class="grid lg:grid-cols-[1fr_320px] gap-8">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Chọn ghế</h2>
+                    <p class="text-xs text-zinc-500 mt-1 mb-8">Ghế được giữ cho bạn trong 5 giây khi đặt. Mở 2 tab và đặt cùng một ghế để thử!</p>
+
+                    <div class="max-w-xl mx-auto">
+                        <div class="screen-curve mx-8"></div>
+                        <p class="text-center text-[10px] uppercase tracking-[.4em] text-zinc-500 mt-3 mb-8">Màn hình</p>
+                        <div id="seat-map" class="space-y-2"></div>
+                        <div class="flex justify-center gap-6 mt-8 text-xs text-zinc-400">
+                            <span class="flex items-center gap-2"><span class="w-4 h-4 rounded-t-md bg-zinc-700"></span>Trống</span>
+                            <span class="flex items-center gap-2"><span class="w-4 h-4 rounded-t-md bg-red-600"></span>Đang chọn</span>
+                            <span class="flex items-center gap-2"><span class="w-4 h-4 rounded-t-md bg-zinc-500/30 border border-zinc-600"></span>Đã đặt</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ticket summary -->
+                <aside class="bg-black/40 rounded-xl p-5 border border-zinc-800 h-fit">
+                    <h3 class="font-semibold mb-4">Thông tin vé</h3>
+                    <dl class="space-y-3 text-sm">
+                        <div class="flex justify-between"><dt class="text-zinc-400">Phim</dt><dd id="ticket-movie" class="font-medium text-right">—</dd></div>
+                        <div class="flex justify-between"><dt class="text-zinc-400">Ghế</dt><dd id="ticket-seat" class="font-bold text-red-500">Chưa chọn</dd></div>
+                    </dl>
+                    <label class="block mt-5 text-xs text-zinc-400 mb-1" for="user-input">Tên khách hàng</label>
+                    <input id="user-input" type="text" value="Alice" placeholder="Nhập tên của bạn"
+                        class="w-full bg-zinc-800 border border-zinc-700 focus:border-red-500 outline-none px-3 py-2 rounded-md text-sm">
+                    <button id="book-btn" onclick="bookSeat()" disabled
+                        class="w-full mt-4 bg-red-600 hover:bg-red-700 disabled:bg-zinc-700 disabled:text-zinc-400 disabled:cursor-not-allowed font-semibold py-3 rounded-md transition">
+                        Đặt vé
+                    </button>
+                    <p id="lock-output" class="mt-3 text-sm min-h-[1.25rem]"></p>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-zinc-900 py-8 text-center text-xs text-zinc-600">
+        GoCinema · Demo Go + Redis + PostgreSQL
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-lg bg-zinc-800 border border-zinc-700 text-sm shadow-2xl opacity-0 pointer-events-none transition-opacity"></div>
+
+    <script>
+        const ROWS = ['A', 'B', 'C', 'D', 'E', 'F'];
+        const COLS = 10;
+        const GRADIENTS = [
+            'from-red-700 via-rose-900 to-black',
+            'from-indigo-600 via-blue-900 to-black',
+            'from-amber-500 via-orange-800 to-black',
+            'from-emerald-600 via-teal-900 to-black',
+            'from-fuchsia-600 via-purple-900 to-black',
+            'from-sky-500 via-cyan-900 to-black',
+        ];
+
+        let movies = [];
+        let selectedSeat = null;
+        const bookedSeats = new Set();
+
+        const $ = (id) => document.getElementById(id);
+        const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const gradientFor = (id) => GRADIENTS[(id - 1 + GRADIENTS.length) % GRADIENTS.length];
+        const fmt = (n) => Number(n).toLocaleString('vi-VN');
+
+        function toast(msg, ok = true) {
+            const t = $('toast');
+            t.textContent = msg;
+            t.style.borderColor = ok ? '#3f3f46' : '#dc2626';
+            t.classList.remove('opacity-0');
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => t.classList.add('opacity-0'), 2500);
+        }
+
+        // 1. Movie list (Read-Aside Cache)
+        async function fetchMovies() {
+            const start = performance.now();
+            try {
+                const res = await fetch('/movies');
+                movies = (await res.json()) || [];
+                const ms = (performance.now() - start).toFixed(0);
+                $('cache-hint').textContent = `Tải ${movies.length} phim trong ${ms}ms · cache Redis 60 giây`;
+                renderMovies();
+                renderHero();
+            } catch (err) {
+                $('movie-row').innerHTML = `<p class="text-red-400 text-sm">Không tải được danh sách phim.</p>`;
+            }
+        }
+
+        function poster(m, extra = '') {
+            return `
+                <div class="relative w-full aspect-[2/3] rounded-lg overflow-hidden bg-gradient-to-br ${gradientFor(m.id)} ${extra}">
+                    <div class="absolute inset-0 flex items-center justify-center text-7xl font-extrabold text-white/10 select-none">
+                        ${esc(m.title.charAt(0))}
+                    </div>
+                    <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 to-transparent">
+                        <p class="font-bold leading-tight line-clamp-2">${esc(m.title)}</p>
+                    </div>
+                </div>`;
+        }
+
+        function renderMovies() {
+            if (!movies.length) {
+                $('movie-row').innerHTML = `<p class="text-zinc-500 text-sm">Chưa có phim nào.</p>`;
+                return;
+            }
+            $('movie-row').innerHTML = movies.map(m => `
+                <div class="group shrink-0 w-44 md:w-52 snap-start">
+                    <div class="relative transition-transform duration-300 group-hover:scale-105">
+                        ${poster(m, 'ring-1 ring-white/5 group-hover:ring-red-600/60')}
+                        <div class="absolute inset-0 rounded-lg bg-black/60 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center gap-2">
+                            <button onclick="watchMovie(${m.id})" class="w-14 h-14 rounded-full bg-red-600 hover:bg-red-500 text-xl flex items-center justify-center shadow-lg">▶</button>
+                            <button onclick="chooseMovie(${m.id})" class="text-xs px-3 py-1 rounded-full border border-white/40 hover:bg-white/10">🎟 Đặt vé</button>
+                        </div>
+                    </div>
+                    <div class="mt-2 flex items-center justify-between text-xs text-zinc-400">
+                        <span>HD · Vietsub</span>
+                        <span id="views-${m.id}">👁 ${fmt(m.views)}</span>
+                    </div>
+                </div>`).join('');
+        }
+
+        function renderHero() {
+            const top = movies[0];
+            if (!top) { $('hero-title').textContent = 'Chưa có phim'; return; }
+            $('hero-bg').className = `absolute inset-0 bg-gradient-to-br ${gradientFor(top.id)}`;
+            $('hero-title').textContent = top.title;
+            $('hero-meta').innerHTML = `<span class="text-green-400 font-semibold">#1 lượt xem</span> · ${fmt(top.views)} lượt xem · HD`;
+            $('hero-play').onclick = () => watchMovie(top.id);
+            if ($('ticket-movie').textContent === '—') $('ticket-movie').textContent = top.title;
+        }
+
+        // 2. Increment views (Atomic counter)
+        async function watchMovie(id) {
+            try {
+                const res = await fetch(`/view?id=${id}`);
+                if (!res.ok) throw new Error(await res.text());
+                const data = await res.json();
+                const m = movies.find(x => x.id === id);
+                toast(`▶ Đang phát "${m ? m.title : 'Phim #' + id}" · lượt xem trực tiếp: ${fmt(data.views)}`);
+                fetchTrending();
+            } catch (err) {
+                toast('Không thể phát phim!', false);
+            }
+        }
+
+        function chooseMovie(id) {
+            const m = movies.find(x => x.id === id);
+            if (m) $('ticket-movie').textContent = m.title;
+            $('booking').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 3. Trending (Sorted Set)
+        async function fetchTrending() {
+            try {
+                const res = await fetch('/trending');
+                const data = (await res.json()) || [];
+                if (!data.length) return;
+                $('trending-row').innerHTML = data.map((item, idx) => {
+                    const id = parseInt(String(item.Member).replace('Movie_', ''), 10);
+                    const m = movies.find(x => x.id === id) || { id: id || 1, title: item.Member };
+                    return `
+                        <div class="shrink-0 flex items-end cursor-pointer group" onclick="watchMovie(${m.id})">
+                            <span class="rank-num -mr-4 relative z-0 group-hover:[-webkit-text-stroke:2px_#ef4444]">${idx + 1}</span>
+                            <div class="relative z-10 w-32 md:w-36 transition-transform group-hover:-translate-y-1">
+                                ${poster(m)}
+                                <p class="mt-1 text-xs text-zinc-400">🔥 ${fmt(item.Score)} lượt xem</p>
+                            </div>
+                        </div>`;
+                }).join('');
+            } catch (err) {
+                $('trending-row').innerHTML = `<p class="text-red-400 text-sm">Không tải được bảng xếp hạng.</p>`;
+            }
+        }
+
+        // 4. Seat booking (Distributed Lock)
+        function renderSeats() {
+            $('seat-map').innerHTML = ROWS.map(r => `
+                <div class="flex items-center justify-center gap-1.5 md:gap-2">
+                    <span class="w-4 text-xs text-zinc-500">${r}</span>
+                    ${Array.from({ length: COLS }, (_, i) => {
+                        const id = `${r}${i + 1}`;
+                        const booked = bookedSeats.has(id);
+                        const selected = selectedSeat === id;
+                        const cls = booked ? 'bg-zinc-500/30 border border-zinc-600 cursor-not-allowed'
+                            : selected ? 'bg-red-600 text-white' : 'bg-zinc-700 hover:bg-zinc-500';
+                        const gap = i === 4 ? 'ml-3 md:ml-5' : '';
+                        return `<button class="seat w-6 h-6 md:w-8 md:h-8 rounded-t-lg text-[9px] md:text-[10px] text-zinc-300 ${cls} ${gap}"
+                            ${booked ? 'disabled' : ''} onclick="selectSeat('${id}')" title="Ghế ${id}">${i + 1}</button>`;
+                    }).join('')}
+                    <span class="w-4"></span>
+                </div>`).join('');
+        }
+
+        function selectSeat(id) {
+            selectedSeat = selectedSeat === id ? null : id;
+            $('ticket-seat').textContent = selectedSeat || 'Chưa chọn';
+            $('book-btn').disabled = !selectedSeat;
+            $('lock-output').textContent = '';
+            renderSeats();
+        }
+
+        async function bookSeat() {
+            const seat = selectedSeat;
+            const user = $('user-input').value.trim();
+            const out = $('lock-output');
+            if (!seat) return;
+            if (!user) { out.className = 'mt-3 text-sm text-red-400'; out.textContent = 'Vui lòng nhập tên.'; return; }
+
+            $('book-btn').disabled = true;
+            out.className = 'mt-3 text-sm text-amber-400';
+            out.textContent = `⏳ Đang giữ ghế ${seat}...`;
+
+            try {
+                const res = await fetch(`/book?seat=${encodeURIComponent(seat)}&user=${encodeURIComponent(user)}`);
+                if (res.ok) {
+                    bookedSeats.add(seat);
+                    selectedSeat = null;
+                    $('ticket-seat').textContent = 'Chưa chọn';
+                    out.className = 'mt-3 text-sm text-green-400';
+                    out.textContent = `🎉 Đặt thành công ghế ${seat} cho ${user}!`;
+                    toast(`🎟 Đã đặt ghế ${seat}`);
+                } else {
+                    out.className = 'mt-3 text-sm text-red-400';
+                    out.textContent = await res.text();
+                    $('book-btn').disabled = false;
+                }
+            } catch (err) {
+                out.className = 'mt-3 text-sm text-red-400';
+                out.textContent = 'Lỗi kết nối server!';
+                $('book-btn').disabled = false;
+            }
+            renderSeats();
+        }
+
+        renderSeats();
+        fetchMovies().then(fetchTrending);
+    </script>
+</body>
+</html>

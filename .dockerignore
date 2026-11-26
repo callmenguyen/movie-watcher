@@ -1,0 +1,31 @@
+# Git và bí mật: tuyệt đối không cho vào image
+.git
+.gitignore
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# Không cần trong image
+docker-compose.yml
+compose.yml
+*.md
+.dockerignore
+
+# Binary/đồ build ở máy local (image sẽ tự build lại)
+/myapp
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+coverage.*
+/tmp/
+*.log
+
+# Hệ điều hành / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

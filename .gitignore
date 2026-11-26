@@ -1,0 +1,6 @@
+.env
+server
+*.exe
+*.test
+*.out
+tmp/
