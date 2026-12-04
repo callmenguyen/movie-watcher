@@ -1,0 +1,626 @@
+/* Blog styles for movie-watcher, matching callmenguyen.github.io:
+   same theme tokens, fonts, glass cards and Tokyo Night terminal palette. */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ── Theme tokens (copied from the portfolio) ─────────────────── */
+:root {
+    color-scheme: dark;
+    --primary-color: #00d2ff;
+    --secondary-color: #3a7bd5;
+    --text-color: #ffffff;
+    --text-muted: rgba(255, 255, 255, 0.78);
+    --bg-overlay: rgba(0, 0, 0, 0.7);
+    --overlay-opacity: 0.85;
+    --glass-bg: rgba(255, 255, 255, 0.1);
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    --blur-amount: 10px;
+    --chip-bg: rgba(255, 255, 255, 0.08);
+    --chip-border: rgba(255, 255, 255, 0.15);
+    --header-bg: rgba(0, 0, 0, 0.55);
+    --footer-bg: rgba(0, 0, 0, 0.3);
+    --quote-color: #e6c07b;
+    --focus-ring: #00d2ff;
+    --post-bg: rgba(11, 15, 20, 0.62);   /* a little more solid than the portfolio's cards: long reading */
+    --inline-code: #7dcfff;
+
+    /* Tokyo Night: code blocks stay dark in both themes, like the portfolio terminal */
+    --tn-bg: #1a1b26;
+    --tn-bg-dark: #16161e;
+    --tn-fg: #c0caf5;
+    --tn-fg-dim: #a9b1d6;
+    --tn-blue: #7aa2f7;
+    --tn-cyan: #7dcfff;
+    --tn-purple: #bb9af7;
+    --tn-red: #f7768e;
+    --tn-yellow: #e0af68;
+    --tn-green: #9ece6a;
+    --tn-orange: #ff9e64;
+    --tn-teal: #73daca;
+    --tn-op: #89ddff;
+    --tn-comment: #565f89;
+    --tn-selection: #283457;
+    --term-border: rgba(122, 162, 247, 0.28);
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+    --primary-color: #00658f;
+    --secondary-color: #2b5ea8;
+    --text-color: #0f172a;
+    --text-muted: #334155;
+    --bg-overlay: rgba(255, 255, 255, 0.94);
+    --overlay-opacity: 0.9;
+    --glass-bg: rgba(255, 255, 255, 0.6);
+    --glass-border: rgba(15, 23, 42, 0.14);
+    --glass-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.12);
+    --chip-bg: rgba(15, 23, 42, 0.05);
+    --chip-border: rgba(15, 23, 42, 0.16);
+    --header-bg: rgba(255, 255, 255, 0.8);
+    --footer-bg: rgba(255, 255, 255, 0.65);
+    --quote-color: #6e5220;
+    --focus-ring: #00658f;
+    --post-bg: rgba(255, 255, 255, 0.82);
+    --inline-code: #00658f;
+}
+
+/* ── Page ─────────────────────────────────────────────────────── */
+body {
+    font-family: 'Poppins', sans-serif;
+    color: var(--text-color);
+    background: #0b0f14 url("https://callmenguyen.github.io/res/minato-poster.jpg") center / cover fixed;
+    line-height: 1.75;
+    overflow-x: hidden;
+}
+
+:root[data-theme="light"] body {
+    background-color: #dfe5ec;
+}
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(var(--bg-overlay), var(--bg-overlay)),
+        url("https://callmenguyen.github.io/res/overlay-pattern.png");
+    background-repeat: no-repeat, repeat;
+    background-size: cover, auto;
+    opacity: var(--overlay-opacity);
+}
+
+.site-header,
+main,
+footer {
+    position: relative;
+    z-index: 1;
+}
+
+:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+::selection {
+    background: var(--primary-color);
+    color: #0b0f14;
+}
+
+/* ── Header ───────────────────────────────────────────────────── */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 1rem 5%;
+    background: var(--header-bg);
+    backdrop-filter: blur(5px);
+}
+
+.site-header nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.logo {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 1.75rem;
+    margin-left: auto;
+}
+
+.nav-links a {
+    position: relative;
+    color: var(--text-color);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.nav-links a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -5px;
+    width: 0;
+    height: 2px;
+    background: var(--primary-color);
+    transition: width 0.3s ease;
+}
+
+.nav-links a:hover {
+    color: var(--primary-color);
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--text-color);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: border-color 0.3s, color 0.3s;
+}
+
+.icon-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* ── Article card ─────────────────────────────────────────────── */
+.page {
+    padding: 3rem 5% 5rem;
+}
+
+.glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(var(--blur-amount));
+    box-shadow: var(--glass-shadow);
+}
+
+.post {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 3rem clamp(1.25rem, 5vw, 3.5rem);
+    border-radius: 20px;
+    background: var(--post-bg);
+}
+
+.post-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--primary-color);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+}
+
+.post-title {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    line-height: 1.25;
+    margin-bottom: 1rem;
+}
+
+.text-gradient {
+    color: var(--primary-color);
+    background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.post-meta {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+}
+
+.chips {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.chips li {
+    padding: 0.2rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    background: var(--chip-bg);
+    border: 1px solid var(--chip-border);
+}
+
+/* ── Prose ────────────────────────────────────────────────────── */
+.post-body > * + * {
+    margin-top: 1.1rem;
+}
+
+.post-body h2,
+.post-body h3 {
+    scroll-margin-top: 90px;
+}
+
+.post-body h2 {
+    position: relative;
+    font-size: 1.6rem;
+    margin-top: 3rem;
+    padding-bottom: 0.6rem;
+}
+
+.post-body h2::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 64px;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+}
+
+.post-body h3 {
+    font-size: 1.2rem;
+    color: var(--primary-color);
+    margin-top: 2rem;
+}
+
+.post-body p,
+.post-body li {
+    font-size: 1.02rem;
+}
+
+.post-body ul,
+.post-body ol {
+    padding-left: 1.4rem;
+}
+
+.post-body li + li {
+    margin-top: 0.35rem;
+}
+
+.post-body a {
+    color: var(--primary-color);
+    text-underline-offset: 4px;
+}
+
+.post-body strong {
+    font-weight: 600;
+}
+
+.post-body em {
+    color: var(--text-muted);
+}
+
+.post-body blockquote {
+    border-left: 3px solid var(--quote-color);
+    padding: 0.25rem 0 0.25rem 1.25rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.35rem;
+    line-height: 1.5;
+    color: var(--quote-color);
+}
+
+.post-body hr {
+    border: 0;
+    height: 1px;
+    background: var(--glass-border);
+    margin: 2.5rem 0;
+}
+
+/* Inline code: a chip, like the portfolio's skill tags */
+.post-body :not(pre) > code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.86em;
+    padding: 0.1em 0.45em;
+    border-radius: 6px;
+    background: var(--chip-bg);
+    border: 1px solid var(--chip-border);
+    color: var(--inline-code);
+    overflow-wrap: anywhere;
+}
+
+/* Tables */
+.post-body table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    line-height: 1.55;
+}
+
+.post-body th,
+.post-body td {
+    padding: 0.6rem 0.85rem;
+    border-bottom: 1px solid var(--glass-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.post-body th {
+    font-weight: 600;
+    background: var(--chip-bg);
+    white-space: nowrap;
+}
+
+/* ── Code blocks: a kitty window in Tokyo Night ───────────────── */
+.post-body div.highlighter-rouge,
+.post-body div.highlight {
+    position: relative;
+}
+
+.post-body div.highlight {
+    border-radius: 12px;
+    border: 1px solid var(--term-border);
+    background: var(--tn-bg);
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Title bar with traffic lights */
+.post-body div.highlight::before {
+    content: '';
+    display: block;
+    height: 30px;
+    background:
+        radial-gradient(circle at 18px 15px, #ff5f56 5px, transparent 5.5px),
+        radial-gradient(circle at 36px 15px, #ffbd2e 5px, transparent 5.5px),
+        radial-gradient(circle at 54px 15px, #27c93f 5px, transparent 5.5px),
+        var(--tn-bg-dark);
+    border-bottom: 1px solid rgba(122, 162, 247, 0.12);
+}
+
+/* Language label in the title bar */
+.post-body div.highlighter-rouge > div.highlight::after {
+    position: absolute;
+    top: 6px;
+    right: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--tn-comment);
+}
+
+.post-body .language-bash > div.highlight::after,
+.post-body .language-sh > div.highlight::after { content: 'fish · bash'; }
+.post-body .language-yaml > div.highlight::after { content: 'yaml'; }
+.post-body .language-go > div.highlight::after { content: 'go'; }
+.post-body .language-ini > div.highlight::after { content: 'ini'; }
+
+.post-body pre {
+    margin: 0;
+    padding: 1rem 1.25rem 1.15rem;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: var(--tn-fg);
+    background: transparent;
+    tab-size: 4;
+}
+
+.post-body pre code {
+    font-family: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+}
+
+.post-body pre::selection,
+.post-body pre *::selection {
+    background: var(--tn-selection);
+    color: var(--tn-fg);
+}
+
+/* Rouge / Pygments tokens */
+.highlight .c, .highlight .c1, .highlight .cm, .highlight .ch,
+.highlight .cs, .highlight .cp, .highlight .cpf       { color: var(--tn-comment); font-style: italic; }
+.highlight .k, .highlight .kd, .highlight .kn, .highlight .kr,
+.highlight .kc, .highlight .kp, .highlight .kv        { color: var(--tn-purple); }
+.highlight .kt                                        { color: var(--tn-teal); }
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sb,
+.highlight .sc, .highlight .sh, .highlight .sx, .highlight .dl,
+.highlight .sd, .highlight .si, .highlight .sr        { color: var(--tn-green); }
+.highlight .se                                        { color: var(--tn-cyan); }
+.highlight .m, .highlight .mi, .highlight .mf, .highlight .mh,
+.highlight .mo, .highlight .il                        { color: var(--tn-orange); }
+.highlight .nb, .highlight .bp                        { color: var(--tn-cyan); }
+.highlight .nv, .highlight .vg, .highlight .vi, .highlight .vc { color: var(--tn-yellow); }
+.highlight .nt, .highlight .na                        { color: var(--tn-blue); }
+.highlight .nf, .highlight .fm                        { color: var(--tn-blue); }
+.highlight .nc, .highlight .nn                        { color: var(--tn-teal); }
+.highlight .no, .highlight .kc                        { color: var(--tn-orange); }
+.highlight .o, .highlight .ow, .highlight .p          { color: var(--tn-op); }
+.highlight .err                                       { color: var(--tn-red); background: none; }
+.highlight .gh, .highlight .gu                        { color: var(--tn-blue); font-weight: 700; }
+.highlight .gd                                        { color: var(--tn-red); }
+.highlight .gi                                        { color: var(--tn-green); }
+
+/* ── Post list (index) ────────────────────────────────────────── */
+.post-list {
+    list-style: none;
+    padding: 0 !important;
+    display: grid;
+    gap: 1rem;
+}
+
+.post-list li + li {
+    margin-top: 0;
+}
+
+.post-card {
+    display: block;
+    padding: 1.25rem 1.5rem;
+    border-radius: 15px;
+    border: 1px solid var(--glass-border);
+    background: var(--chip-bg);
+    color: var(--text-color) !important;
+    text-decoration: none;
+    transition: border-color 0.3s, transform 0.3s;
+}
+
+a.post-card:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+}
+
+.post-card .post-card-kicker {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--primary-color);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.post-card strong {
+    display: block;
+    font-size: 1.15rem;
+    margin: 0.2rem 0 0.35rem;
+}
+
+.post-card span:last-child {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.post-card.is-upcoming {
+    opacity: 0.6;
+    border-style: dashed;
+}
+
+/* ── Footer (same as the portfolio) ───────────────────────────── */
+footer {
+    text-align: center;
+    background: var(--footer-bg);
+    backdrop-filter: blur(5px);
+    color: var(--text-muted);
+}
+
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.footer-contact {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+    padding: 2rem 5% 1rem;
+}
+
+.footer-contact p {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.footer-contact i {
+    color: var(--primary-color);
+}
+
+.footer-contact a {
+    color: var(--text-color);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.footer-contact a:hover {
+    color: var(--primary-color);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.motto {
+    padding: 0.5rem 2rem 1.5rem;
+    font-family: monospace;
+    line-height: 1.8;
+}
+
+.copyright {
+    padding: 2rem;
+    font-size: 0.9rem;
+    border-top: 1px solid var(--glass-border);
+}
+
+.copyright a {
+    color: inherit;
+    text-underline-offset: 3px;
+}
+
+.copyright a:hover {
+    color: var(--primary-color);
+}
+
+/* ── Small screens ────────────────────────────────────────────── */
+@media (max-width: 720px) {
+    .site-header nav {
+        flex-wrap: wrap;
+        gap: 0.75rem 1rem;
+    }
+
+    .nav-links {
+        order: 3;
+        width: 100%;
+        margin-left: 0;
+        gap: 1.25rem;
+        font-size: 0.95rem;
+    }
+
+    .icon-btn {
+        margin-left: auto;
+    }
+
+    .page {
+        padding: 1.5rem 3% 3rem;
+    }
+
+    .post {
+        padding: 2rem 1.25rem;
+        border-radius: 16px;
+    }
+
+    .post-body pre {
+        font-size: 0.8rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}

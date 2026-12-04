@@ -29,3 +29,6 @@ coverage.*
 .idea/
 .vscode/
 *.swp
+
+# Blog GitHub Pages, không cần trong image
+docs/

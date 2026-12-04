@@ -1,0 +1,13 @@
+title: movie-watcher
+description: Notes on deploying a Go + Postgres + Redis app to AWS EC2 with Podman and Traefik, on the way to k3s.
+author: Nhat Nguyen
+lang: en
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+highlighter: rouge
+
+exclude:
+  - README.md
