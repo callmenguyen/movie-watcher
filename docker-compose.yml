@@ -40,6 +40,29 @@ services:
       - postgres
       - redis
 
+  traefik:
+    image: docker.io/library/traefik:v3.6
+    container_name: cinema_traefik
+    restart: always
+    security_opt:
+      - label=disable          # cho container đọc được socket khi SELinux bật
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /run/user/1000/podman/podman.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
+
 volumes:
   cinema_redis_data:
   pgdata:
